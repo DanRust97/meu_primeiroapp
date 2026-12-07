@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xadrez em 20 horas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, um clube de xadrez à noite
+   IDEA a mesa de estudo do clube: tabuleiro de madeira sobre feltro verde, fichas de treino ao lado
+   PICTURE tabuleiro 3D com as 3 aberturas jogadas lance a lance, girável com o dedo
+   COLOUR feltro #0e2a22, marfim #f1e6d0, nogueira #7a4a2a, latão #e0a83e
+   TYPE Young Serif + Inter
+   LAYOUT laptop: tabuleiro largo à esquerda, lances e ideia à direita; celular: título, tabuleiro, controles */
+:root{color-scheme:dark;--bg:#0e2a22;--bg2:#12352b;--line:#2c5446;--ink:#f1e6d0;--mute:#b9c7b8;--brass:#e0a83e;--red:#ff7b63;--wood:#7a4a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:8px}
+.lead{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+.goal{display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.goal b{font-family:"Young Serif",serif;font-weight:400;font-size:clamp(30px,4vw,44px);white-space:nowrap}
+.goal span{color:var(--mute);font-size:14px}
+.arrow{color:var(--brass);font-size:28px}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.fig{position:relative;min-height:440px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#1d4a3b,#0b2119 75%);border:1px solid var(--line);touch-action:pan-y}
+.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button,.ctl button{font:600 14px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#1b1408}
+.tabs button:hover,.ctl button:hover{border-color:var(--brass)}
+.side{font-size:13px;color:var(--mute)}
+.moves{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.moves li{padding:5px 9px;border-radius:8px;font-size:15px;background:#0d261f;cursor:pointer;white-space:nowrap}
+.moves li.on{background:var(--ink);color:var(--bg)}
+.idea{font-size:15px;line-height:1.5;margin:0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button{border-radius:10px;flex:1}
+.dodge{border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mute)}
+.dodge b{color:var(--ink);font-weight:600}
+.hour{display:flex;height:64px;border-radius:12px;overflow:hidden;margin-top:18px}
+.hour div{display:flex;flex-direction:column;justify-content:center;padding:0 12px;color:#14100a;font-size:13px;line-height:1.25}
+.hour b{font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.steps p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.steps h3{margin:0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.grid{gap:0;border:10px solid #3b2416;border-radius:6px;box-shadow:0 2px 0 #24160d}
+.cell{position:relative;text-align:left;font:13px/1.35 Inter,sans-serif;color:#24160d;background:#d8bd88;border:0;border-radius:0;padding:12px;min-height:124px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.cell.dk{background:#6b3f22;color:#f6ead2}
+.cell .n{font-family:"Young Serif",serif;font-size:24px;line-height:1}
+.cell .t{opacity:.75}
+.cell.done::after{content:"♛";position:absolute;right:10px;top:6px;font-size:30px;color:var(--brass);text-shadow:0 1px 0 #24160d}
+.cell.done{box-shadow:inset 0 0 0 3px var(--brass)}
+.cell.check .n::after{content:" · medir";font:600 12px Inter,sans-serif;color:var(--brass)}
+.cell:not(.dk).check .n::after{color:#8a5a12}
+.think{margin:14px 0 0;padding-left:22px;display:grid;gap:10px}
+.think li{padding-left:6px}
+.think li::marker{font-family:"Young Serif",serif;color:var(--brass)}
+.ends li span{display:block;font-size:13px;color:var(--mute)}
+.prog{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap}
+.bar{flex:1;min-width:180px;height:10px;background:#0b2119;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);width:0;transition:width .4s}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.errs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.errs li{display:flex;gap:12px;align-items:baseline;padding:10px 12px;background:var(--bg2);border-radius:10px;border-left:4px solid var(--red)}
+.errs b{white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:860px){.stage,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:320px}.hour div{padding:0 6px;font-size:12px}.hour b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<p class="voltar band" style="padding-block:14px 0"><a href="index.html" style="color:#e0a83e">← Voltar ao treino</a></p>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Xadrez em 20 horas</h1>
+    <p class="lead">Seu plano no Chess.com: táticas, aberturas, meio de jogo e finais, com revisão de cada partida. Gire o tabuleiro e veja cada ideia lance a lance.</p></div>
+    <div class="goal"><div><b>600–800</b><br><span>hoje, partidas de 10 min</span></div><span class="arrow">→</span><div><b>~1000</b><br><span>meta em 20 h</span></div></div>
+  </div>
+  <div class="stage">
+    <div class="fig" id="fig"><span class="hint" id="hint">Arraste para girar</span></div>
+    <div class="panel">
+      <div class="tabs" id="tabs"></div>
+      <div class="side" id="side"></div>
+      <ol class="moves" id="moves"></ol>
+      <p class="idea" id="idea"></p>
+      <div class="ctl"><button id="prev" aria-label="Lance anterior">◀ Voltar</button><button id="play">Reproduzir</button><button id="next" aria-label="Próximo lance">Avançar ▶</button></div>
+      <div class="dodge" id="dodge"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#0b2119"><div class="wrap">
+  <h2>Cada sessão de 1 hora</h2>
+  <p class="lead">Sempre nesta ordem, com as táticas primeiro, de cabeça descansada. Só partidas de 15+10: nada de blitz nas 20 horas.</p>
+  <div class="hour">
+    <div style="flex:20;background:#e0a83e"><b>20 min</b>Táticas</div>
+    <div style="flex:15;background:#f1e6d0"><b>15 min</b>Tema</div>
+    <div style="flex:20;background:#9cc9a8"><b>20 min</b>Partida</div>
+    <div style="flex:5;background:#ff9a85"><b>5</b>Rev.</div>
+  </div>
+  <div class="steps">
+    <div><h3>Táticas</h3><p>Problemas → Personalizados. Temas da semana, rating 400 a 900. Depois, só os que errou.</p></div>
+    <div><h3>Tema do dia</h3><p>Final (Aprender → Finais), aula de meio de jogo ou a sua abertura.</p></div>
+    <div><h3>Partida 15+10</h3><p>Antes de cada lance: o que ele ameaça? Minha peça fica desprotegida?</p></div>
+    <div><h3>Revisão</h3><p>Botão Revisão. Ache o primeiro erro grave e anote em uma linha.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Meio de jogo: pensar antes de mexer</h2>
+    <p class="lead">Use este roteiro a cada lance nas partidas de 15+10. Os dois primeiros passos sozinhos já cortam a maioria das peças entregues.</p>
+    <ol class="think">
+      <li><b>O que o lance dele mudou?</b> Ele ameaça alguma peça ou mate?</li>
+      <li><b>Xeques, capturas e ameaças</b>, as dele e as minhas.</li>
+      <li><b>Qual é minha pior peça?</b> Como colocar ela para jogar?</li>
+      <li><b>Dois ou três lances candidatos</b>, calculando a resposta dele.</li>
+      <li><b>Antes de soltar a peça:</b> ela fica desprotegida?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Finais, nesta ordem</h2>
+    <p class="lead">Aprender → Finais no Chess.com. Pratique cada um até sair sem pensar, depois faça o Desafio.</p>
+    <ol class="think ends">
+      <li><b>Mate com dama e rei</b><span>sessão 2</span></li>
+      <li><b>Mate com torre e rei</b><span>sessão 5</span></li>
+      <li><b>Mate com duas torres</b><span>sessão 7</span></li>
+      <li><b>Rei e peão contra rei</b> (oposição)<span>sessão 10</span></li>
+      <li><b>Peão passado e rei ativo</b><span>sessões 13 e 15</span></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" style="background:#0b2119"><div class="wrap">
+  <h2>As 20 sessões</h2>
+  <div class="prog"><span id="count">0 de 20 feitas</span><div class="bar"><i id="fill"></i></div></div>
+  <p class="lead">Toque numa casa quando terminar a sessão: ela ganha uma dama. Nas casas marcadas "medir", anote acerto nas táticas, rating e peças entregues. Fica salvo só neste navegador.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Os 5 tipos de erro</h2>
+    <p class="lead">Na revisão, dê sempre um destes nomes. O que mais aparecer vira o tema das táticas da semana seguinte.</p>
+    <ul class="errs">
+      <li><b>Peça entregue</b><span>deixei uma peça sem proteção</span></li>
+      <li><b>Não vi a ameaça</b><span>ignorei o que o lance dele atacava</span></li>
+      <li><b>Tática perdida</b><span>tinha garfo, cravada ou mate</span></li>
+      <li><b>Abertura</b><span>saí do roteiro e fiquei pior</span></li>
+      <li><b>Final</b><span>estava ganhando e não converti</span></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Medir a evolução</h2>
+    <p class="lead">Anote na hora 0 e a cada 5 sessões.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Momento</th><th>Táticas %</th><th>Rating 10 min</th><th>Peças entregues</th></tr></thead>
+      <tbody><tr><td>Hora 0</td><td></td><td>600–800</td><td></td></tr><tr><td>Sessão 5</td><td></td><td></td><td></td></tr><tr><td>Sessão 10</td><td></td><td></td><td></td></tr><tr><td>Sessão 15</td><td></td><td></td><td></td></tr><tr><td>Sessão 20</td><td></td><td></td><td></td></tr></tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Plano baseado em treino deliberado e no Método Woodpecker. Detalhes e diário de erros no documento "Xadrez — 20 horas no Chess.com".</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const OPEN=[
+ {name:'Italiana',side:'Você joga de brancas',black:false,
+  uci:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d3'],
+  san:['1.e4','e5','2.Cf3','Cc6','3.Bc4','Bc5','4.c3','Cf6','5.d3'],
+  idea:'Bispo mirando o f7, roque rápido e depois preparar d4 com o peão de c3.',
+  dodge:'<b>Se ele jogar 3...Cf6</b> (Dois Cavalos): faça 4.d3, roque e desenvolva. Não precisa atacar cedo.'},
+ {name:'Siciliana Dragão',side:'Você joga de pretas, contra 1.e4',black:true,
+  uci:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6','b1c3','g7g6'],
+  san:['1.e4','c5','2.Cf3','d6','3.d4','cxd4','4.Cxd4','Cf6','5.Cc3','g6'],
+  idea:'Bispo em g7 na diagonal longa, roque pequeno e pressão pela coluna c.',
+  dodge:'<b>2.c3</b> → 2...Cf6 · <b>2.Bc4</b> → 2...e6 · <b>2.Cc3</b> → 2...Cc6, depois g6 e Bg7.'},
+ {name:'Gambito da Dama Recusado',side:'Você joga de pretas, contra 1.d4',black:true,
+  uci:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7','e2e3','e8g8'],
+  san:['1.d4','d5','2.c4','e6','3.Cc3','Cf6','4.Bg5','Be7','5.e3','O-O'],
+  idea:'Segurar o centro com d5 e e6, desenvolver e rocar. Não pegue o peão de c4.',
+  dodge:'<b>Se ele não jogar c4</b> (Sistema Londres): mesmas ideias, d5, e6, Cf6, Be7 e roque.'},
+ {name:'Meio de jogo: garfo',side:'Tática mais comum na sua faixa',black:false,
+  setup:[['K',1,'g1'],['N',1,'d5'],['P',1,'f2'],['P',1,'g2'],['P',1,'h2'],['K',0,'e8'],['R',0,'a8'],['P',0,'f7'],['P',0,'g7'],['P',0,'h7']],
+  uci:['d5c7','e8d7','c7a8'],san:['1.Cc7+','Rd7','2.Cxa8'],
+  idea:'O cavalo dá xeque e ataca a torre ao mesmo tempo. O rei tem que sair, e a torre cai.',
+  dodge:'<b>Antes de cada lance:</b> o que ele ameaça? Minha peça fica desprotegida? Tenho xeque, captura ou ameaça?'},
+ {name:'Final: mate com torre',side:'Primeiro final para dominar',black:false,
+  setup:[['K',1,'f6'],['R',1,'a1'],['K',0,'f8']],
+  uci:['a1a8'],san:['1.Ta8#'],
+  idea:'Rei de frente para o rei dele (oposição) e a torre fecha a última fileira. É mate.',
+  dodge:'<b>Ordem dos finais:</b> mate com dama, mate com torre, duas torres, rei e peão (oposição), peão passado.'}
+];
+const SESS=[
+ ['Peça desprotegida, mate em 1','Abertura: Italiana'],['Peça desprotegida, mate em 1','Final: mate com dama'],['Garfo, mate em 1','Aula: peças desprotegidas'],['Garfo, mate em 1','Abertura: Siciliana Dragão'],['Garfo, peça desprotegida','Final: mate com torre'],
+ ['Cravada, mate em 2','Abertura: Gambito da Dama'],['Cravada, mate em 2','Final: mate com duas torres'],['Espeto, mate em 2','Aula: ataque duplo'],['Espeto, cravada','Revisar as 3 aberturas'],['Cravada, espeto, mate em 2','Final: rei e peão (oposição)'],
+ ['Descoberto, ataque duplo','Aula: melhorar a pior peça'],['Descoberto, garfo','Abertura: onde saí do roteiro'],['Desvio, sobrecarga','Final: peão passado'],['Desvio, sobrecarga','Aula: trocas'],['Todos os temas','Final: rei ativo'],
+ ['Só os que errei','Italiana: linhas difíceis'],['Só os que errei','Final: Desafio dos mates'],['Erro mais comum','Aula à escolha'],['Erro mais comum','Revisar as 3 aberturas'],['Todos os temas','Final: Desafio rei e peão']
+];
+const $=id=>document.getElementById(id);
+const cols=()=>innerWidth<=520?2:innerWidth<=860?4:5;addEventListener('resize',()=>drawGrid());
+let done=[];try{done=JSON.parse(localStorage.getItem('xz20')||'[]')}catch(e){}
+function drawGrid(){
+  $('grid').innerHTML=SESS.map((s,i)=>`<button class="cell${(Math.floor(i/cols())+i)%2?' dk':''}${done.includes(i)?' done':''}${(i+1)%5==0?' check':''}" data-i="${i}" aria-pressed="${done.includes(i)}"><span class="n">${i+1}</span><span>${s[0]}</span><span class="t">${s[1]}</span></button>`).join('');
+  $('count').textContent=done.length+' de 20 feitas';$('fill').style.width=(done.length*5)+'%';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;const i=+b.dataset.i;done=done.includes(i)?done.filter(x=>x!==i):[...done,i];try{localStorage.setItem('xz20',JSON.stringify(done))}catch(e){}drawGrid()});
+drawGrid();
+
+let cur=0,ply=0,timer=null;
+$('tabs').innerHTML=OPEN.map((o,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${o.name}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;select(+b.dataset.i)});
+$('moves').addEventListener('click',e=>{const l=e.target.closest('li');if(!l)return;stop();go(+l.dataset.p)});
+$('prev').onclick=()=>{stop();go(ply-1)};$('next').onclick=()=>{stop();go(ply+1)};
+$('play').onclick=()=>{if(timer){stop();return}if(ply>=OPEN[cur].uci.length)go(0);$('play').textContent='Pausar';timer=setInterval(()=>{if(ply>=OPEN[cur].uci.length){stop();return}go(ply+1)},1100)};
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){stop();go(ply+1)}if(e.key=='ArrowLeft'){stop();go(ply-1)}});
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Reproduzir'}
+function renderPanel(){const o=OPEN[cur];$('side').textContent=o.side;$('idea').textContent=o.idea;$('dodge').innerHTML=o.dodge;
+  $('moves').innerHTML=o.san.map((m,i)=>`<li data-p="${i+1}" class="${i+1==ply?'on':''}">${m}</li>`).join('');}
+
+/* ---------- 3D ---------- */
+const fig=$('fig');let T=window.THREE,ok=!!T,scene,cam,ren,board,pieces=[],marks=[],yaw=0,yawTarget=0,anims=[];
+const START={a:'R',b:'N',c:'B',d:'Q',e:'K',f:'B',g:'N',h:'R'};
+const F='abcdefgh';
+const pos=sq=>[F.indexOf(sq[0])-3.5,3.5-(+sq[1]-1)];
+function lathe(p,mat){const g=new T.LatheGeometry(p.map(a=>new T.Vector2(a[0],a[1])),40);const m=new T.Mesh(g,mat);m.castShadow=true;return m}
+function piece(type,white){
+  const mat=new T.MeshStandardMaterial({color:white?0xefe4cf:0x2a1d14,roughness:white?.42:.3,metalness:.05});
+  const g=new T.Group(),base=[[0,0],[.34,0],[.34,.07],[.27,.11]];
+  const add=m=>{m.castShadow=true;g.add(m);return m};
+  const ball=(r,y,sy=1)=>{const m=add(new T.Mesh(new T.SphereGeometry(r,24,16),mat));m.position.y=y;m.scale.y=sy};
+  if(type=='P'){add(lathe(base.concat([[.15,.2],[.11,.42],[.19,.46],[0,.48]]),mat));ball(.14,.6)}
+  if(type=='R'){add(lathe(base.concat([[.21,.18],[.18,.55],[.26,.58],[.26,.78],[.17,.78],[.17,.72],[0,.72]]),mat))}
+  if(type=='B'){add(lathe(base.concat([[.16,.2],[.11,.55],[.21,.6],[0,.62]]),mat));ball(.15,.8,1.35);ball(.045,1.02)}
+  if(type=='Q'){add(lathe(base.concat([[.19,.2],[.12,.68],[.25,.74],[.2,.8],[.28,.92],[0,.92]]),mat));ball(.07,.99)}
+  if(type=='K'){add(lathe(base.concat([[.2,.2],[.13,.74],[.26,.8],[.2,.87],[.25,.97],[0,.97]]),mat));
+    const v=add(new T.Mesh(new T.BoxGeometry(.07,.26,.07),mat));v.position.y=1.12;const h=add(new T.Mesh(new T.BoxGeometry(.2,.07,.07),mat));h.position.y=1.15}
+  if(type=='N'){add(lathe(base.concat([[.2,.18],[.17,.32],[0,.34]]),mat));const hd=new T.Group();
+    const neck=new T.Mesh(new T.BoxGeometry(.2,.5,.26),mat);neck.position.set(0,.52,.03);neck.rotation.x=.25;neck.castShadow=true;
+    const snout=new T.Mesh(new T.BoxGeometry(.17,.17,.36),mat);snout.position.set(0,.72,-.13);snout.rotation.x=.35;snout.castShadow=true;
+    const ear=new T.Mesh(new T.ConeGeometry(.05,.14,8),mat);ear.position.set(0,.86,.1);ear.castShadow=true;
+    hd.add(neck,snout,ear);hd.rotation.y=white?0:Math.PI;g.add(hd)}
+  return g;
+}
+function init3d(){
+  try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){ok=false;return}
+  ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+  if(T.sRGBEncoding)ren.outputEncoding=T.sRGBEncoding;
+  fig.prepend(ren.domElement);scene=new T.Scene();cam=new T.PerspectiveCamera(36,1,.1,100);
+  scene.add(new T.HemisphereLight(0xfff2dc,0x0b2119,.75));
+  const sun=new T.DirectionalLight(0xffe7c2,1.05);sun.position.set(-5,11,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});scene.add(sun);
+  board=new T.Group();scene.add(board);
+  const frame=new T.Mesh(new T.BoxGeometry(9.2,.4,9.2),new T.MeshStandardMaterial({color:0x3b2416,roughness:.55}));frame.position.y=-.21;frame.receiveShadow=true;board.add(frame);
+  const lm=new T.MeshStandardMaterial({color:0xb08d58,roughness:.6}),dm=new T.MeshStandardMaterial({color:0x6b3f22,roughness:.55});
+  for(let f=0;f<8;f++)for(let r=0;r<8;r++){const s=new T.Mesh(new T.BoxGeometry(1,.06,1),(f+r)%2?lm:dm);s.position.set(f-3.5,-.02,3.5-r);s.receiveShadow=true;board.add(s)}
+  const hm=new T.MeshBasicMaterial({color:0xe0a83e,transparent:true,opacity:.55});
+  for(let i=0;i<2;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),hm);m.rotation.x=-Math.PI/2;m.position.y=.015;m.visible=false;board.add(m);marks.push(m)}
+  let drag=null;
+  ren.domElement.addEventListener('pointerdown',e=>{drag=e.clientX;ren.domElement.setPointerCapture(e.pointerId);ren.domElement.style.cursor='grabbing';$('hint').hidden=true});
+  ren.domElement.addEventListener('pointermove',e=>{if(drag==null)return;yawTarget+=(e.clientX-drag)*.008;drag=e.clientX});
+  ren.domElement.addEventListener('pointerup',()=>{drag=null;ren.domElement.style.cursor='grab'});
+  const ro=new ResizeObserver(size);ro.observe(fig);size();requestAnimationFrame(loop);
+}
+function std(){const l=[];for(const f of F){l.push([START[f],1,f+1],['P',1,f+2],['P',0,f+7],[START[f],0,f+8])}return l}
+function build(list){pieces.forEach(p=>board.remove(p.mesh));pieces=list.map(a=>({type:a[0],white:!!a[1],start:a[2]}));
+  pieces.forEach(p=>{p.mesh=piece(p.type,p.white);const [x,z]=pos(p.start);p.mesh.position.set(x,0,z);board.add(p.mesh)});anims=[]}
+function size(){const w=fig.clientWidth,h=fig.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;const far=w/h<1?15.5:12.5;cam.position.set(0,far*.78,far*.72);cam.lookAt(0,-.6,0);cam.updateProjectionMatrix()}
+function layout(n){
+  const at={};pieces.forEach((p,i)=>at[p.start]=i);const where=pieces.map(p=>p.start);
+  OPEN[cur].uci.slice(0,n).forEach(u=>{const a=u.slice(0,2),b=u.slice(2,4);const i=at[a];if(at[b]!=null)where[at[b]]=null;delete at[a];at[b]=i;where[i]=b;
+    const p=pieces[i];if(p.type=='K'&&Math.abs(F.indexOf(a[0])-F.indexOf(b[0]))==2){const rf=b[0]=='g'?'h':'a',rt=b[0]=='g'?'f':'d',r=a[1];const j=at[rf+r];delete at[rf+r];at[rt+r]=j;where[j]=rt+r}});
+  return where;
+}
+function go(n){const L=OPEN[cur].uci.length;n=Math.max(0,Math.min(L,n));ply=n;renderPanel();if(!ok)return;
+  const where=layout(n),t0=performance.now();anims=[];
+  pieces.forEach((p,i)=>{const m=p.mesh;if(where[i]==null){m.visible=false;return}m.visible=true;const [x,z]=pos(where[i]);
+    if(Math.abs(m.position.x-x)+Math.abs(m.position.z-z)>.01)anims.push({m,fx:m.position.x,fz:m.position.z,x,z,t0})});
+  const last=OPEN[cur].uci[n-1];marks.forEach((mk,k)=>{if(!last){mk.visible=false;return}const [x,z]=pos(last.slice(k*2,k*2+2));mk.position.x=x;mk.position.z=z;mk.visible=true});
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){
+  yaw+=(yawTarget-yaw)*.12;board.rotation.y=yaw;
+  anims=anims.filter(a=>{let k=reduce?1:Math.min(1,(now-a.t0)/450);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    a.m.position.x=a.fx+(a.x-a.fx)*e;a.m.position.z=a.fz+(a.z-a.fz)*e;a.m.position.y=Math.sin(Math.PI*k)*.6;return k<1});
+  ren.render(scene,cam);requestAnimationFrame(loop);
+}
+function select(i){stop();cur=i;document.querySelectorAll('#tabs button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
+  yawTarget=OPEN[i].black?Math.PI:0;if(ok)build(OPEN[i].setup||std());
+  go(OPEN[i].setup?0:OPEN[i].uci.length)}
+if(ok)init3d();
+if(!ok){fig.innerHTML='<p style="padding:24px;color:var(--mute)">O tabuleiro 3D não abriu neste navegador. Os lances continuam ao lado.</p>'}
+select(0);
+}
+</script>
+</body>
+</html>
