@@ -23,6 +23,15 @@ const proxima = () => SESSOES.findIndex((_, i) => !dados().temasFeitos.includes(
 
 // ---------- Início ----------
 let tbCapa = null;
+// Tabuleiro como menu: cada peça leva a uma parte do app.
+const MENU = {
+  p: ['♟', 'Peão', 'Plano das 20 sessões', () => { location.hash = '#plano'; }],
+  n: ['♞', 'Cavalo', 'Táticas', () => { location.hash = '#taticas'; }],
+  b: ['♝', 'Bispo', 'Aberturas de brancas', () => abrirTreino('italiana', 'treinar')],
+  q: ['♛', 'Dama', 'Aberturas de pretas', () => abrirTreino('siciliana', 'treinar')],
+  r: ['♜', 'Torre', 'Finais e xeque-mate', () => abrirTreino('mate-torre', 'treinar')],
+  k: ['♚', 'Rei', 'Jogar uma partida', () => abrirTreino(null, 'jogar')],
+};
 export function inicio() {
   const el = $('tela-inicio'); const d = dados();
   const horas = d.totalSeg / 3600;
@@ -36,7 +45,10 @@ export function inicio() {
     el.dataset.montado = '1';
     el.innerHTML = `
     <section class="capa">
-      <div class="capa-fig" id="fig-capa"></div>
+      <div class="capa-menu">
+        <div class="capa-fig" id="fig-capa"><span class="dica-girar">Toque numa peça para entrar</span></div>
+        <div class="legenda">${Object.entries(MENU).map(([k, m]) => `<button class="chip" data-menu="${k}"><span class="ic">${m[0]}</span>${m[2]}</button>`).join('')}</div>
+      </div>
       <div class="capa-texto">
         <h1>Aprenda xadrez em 20 horas</h1>
         <blockquote>“Pela minha experiência, bastam cerca de vinte horas de prática para sair de não saber absolutamente nada a ter um desempenho notavelmente bom.”
@@ -51,8 +63,13 @@ export function inicio() {
     if (tbCapa) {
       const g = new Chess(); ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd3'].forEach((m) => g.move(m));
       tbCapa.posicionar(g.fen());
+      tbCapa.aoClicar((sq) => {
+        const pc = tbCapa.peca(sq); if (!pc || !MENU[pc.tipo]) return;
+        tbCapa.destacar([sq], 'sel'); tbCapa.girarSozinho(false);
+        setTimeout(() => { tbCapa.destacar([], 'sel'); MENU[pc.tipo][3](); }, 450);
+      });
     }
-    el.addEventListener('click', (e) => { const t = e.target.closest('[data-treino]'); if (t) { e.preventDefault(); abrirTreino(t.dataset.treino, 'treinar'); } });
+    el.addEventListener('click', (e) => { const mn = e.target.closest('[data-menu]'); if (mn) { MENU[mn.dataset.menu][3](); return; } const t = e.target.closest('[data-treino]'); if (t) { e.preventDefault(); abrirTreino(t.dataset.treino, 'treinar'); } });
   }
   $('painel').innerHTML = `
     <a class="card" ${sx && sx[2] ? `data-treino="${sx[2]}" href="#treinar"` : 'href="#plano"'}>
