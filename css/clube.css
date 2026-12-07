@@ -46,6 +46,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- Capa e painel ---------- */
 .capa { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; margin-bottom: 28px; }
 .capa-fig { position: relative; height: clamp(320px, 46vw, 520px); border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1a3d31, #07150f 78%); border: 1px solid var(--borda); }
+.capa-menu { display: grid; gap: 10px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px; }
+.legenda .ic { font-size: 18px; margin-right: 6px; line-height: 1; }
 .capa-fig canvas, .fig3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; }
 .capa h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; margin: 0 0 18px; }
 .capa blockquote { margin: 0 0 16px; padding: 0 0 0 18px; border-left: 3px solid var(--latao); font-family: "Young Serif", Georgia, serif; font-size: clamp(18px, 2vw, 22px); line-height: 1.4; }

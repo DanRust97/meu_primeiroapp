@@ -56,9 +56,9 @@ function fabricaPecas(T) {
     const pts = [[-0.2, 0.28], [0.19, 0.28], [0.15, 0.4], [0.08, 0.5], [0.14, 0.56], [0.26, 0.6], [0.33, 0.66], [0.32, 0.73], [0.24, 0.78], [0.12, 0.83], [0.06, 0.93], [0, 0.87], [-0.06, 0.9], [-0.13, 0.84], [-0.2, 0.72], [-0.24, 0.56], [-0.22, 0.4]];
     const sh = new T.Shape();
     sh.moveTo(pts[0][0], pts[0][1]);
-    pts.slice(1).forEach((q) => sh.lineTo(q[0], q[1]));
-    sh.closePath();
-    cabeca = new T.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelSegments: 4, curveSegments: 8 });
+    sh.lineTo(pts[1][0], pts[1][1]);
+    sh.splineThru(pts.slice(2).concat([pts[0]]).map((q) => new T.Vector2(q[0], q[1])));
+    cabeca = new T.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.04, bevelSegments: 6, curveSegments: 24 });
     cabeca.translate(0, 0, -0.11);
     return cabeca;
   }
@@ -110,6 +110,17 @@ export function criar(el, opcoes = {}) {
   el.prepend(ren.domElement);
 
   const cena = new T.Scene();
+  if (T.PMREMGenerator) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+    const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#3a3226'); g.addColorStop(0.5, '#1c2a22'); g.addColorStop(1, '#0a120e');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+    [[90, 70, 70, '#fff1d6'], [300, 60, 50, '#ffe2b0'], [430, 90, 40, '#cfe0ff']].forEach(([cx, cy, r, c]) => {
+      const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    });
+    const tex = new T.CanvasTexture(cv); tex.mapping = T.EquirectangularReflectionMapping; if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+    const pm = new T.PMREMGenerator(ren); cena.environment = pm.fromEquirectangular(tex).texture; pm.dispose();
+  }
   const cam = new T.PerspectiveCamera(34, 1, 0.1, 100);
   cena.add(new T.HemisphereLight(0xfff0d8, 0x0a1a14, 0.55));
   const sol = new T.DirectionalLight(0xffe2b8, 1.9);
@@ -224,8 +235,8 @@ export function criar(el, opcoes = {}) {
   function tamanho() {
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     ren.setSize(w, h, false); cam.aspect = w / h;
-    const ar = w / h; const d = ar < 1 ? 15.5 : ar < 1.4 ? 14 : 12.5;
-    cam.position.set(0, d * 0.78, d * 0.72); cam.lookAt(0, -0.6, 0); cam.updateProjectionMatrix();
+    const ar = w / h; const d = ar < 1 ? 16 : ar < 1.4 ? 13.8 : 12.6;
+    cam.position.set(0, d * 0.92, d * 0.5); cam.lookAt(0, -0.4, 0.25); cam.updateProjectionMatrix();
   }
   new ResizeObserver(tamanho).observe(el); tamanho();
   const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -246,6 +257,7 @@ export function criar(el, opcoes = {}) {
 
   return {
     posicionar, mover, destacar,
+    peca(sq) { const p = pecas[sq]; return p ? { tipo: p.tipo, cor: p.cor } : null; },
     aoClicar(fn) { clique = fn; },
     vista(preta) { const alvo = preta ? Math.PI : 0; const voltas = Math.round((yawAlvo - alvo) / (2 * Math.PI)); yawAlvo = alvo + voltas * 2 * Math.PI; girar = false; },
     girarSozinho(v) { girar = v; },
