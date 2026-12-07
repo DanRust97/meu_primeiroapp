@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xadrez em 20 horas</title>
+  <meta name="claude:search" content="Treinador de xadrez em português para o método das 20 horas. Tem um contador de sessões de 1 hora com cronômetro por bloco e um treino de táticas no estilo Woodpecker com 100 posições fixas num tabuleiro interativo. Registra acerto e tempo de cada ciclo.">
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">♞ Xadrez em 20 horas</div>
+    <nav>
+      <a href="#contador" data-rota="contador">Contador</a>
+      <a href="#taticas" data-rota="taticas">Táticas</a>
+      <a href="#temas" data-rota="temas" class="embreve">Temas</a>
+      <a href="#diario" data-rota="diario" class="embreve">Diário</a>
+      <a href="#evolucao" data-rota="evolucao" class="embreve">Evolução</a>
+    </nav>
+    <div id="mini-timer" class="mini-timer" hidden></div>
+  </header>
+
+  <main>
+    <section id="tela-contador" class="tela"></section>
+    <section id="tela-taticas" class="tela"></section>
+    <section id="tela-embreve" class="tela">
+      <div class="cartao">
+        <h2 id="embreve-titulo">Em breve</h2>
+        <p>Esta parte vem na próxima etapa. Por enquanto, use o <a href="#contador">Contador</a> e o
+          <a href="#taticas">Treino de táticas</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
