@@ -1,24 +1,39 @@
 // Linhas de treino no tabuleiro 3D. "lado" = cor que VOCÊ joga. Lances em notação de casas (e2e4).
 export const INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-export const GRUPOS = ['Aberturas', 'Meio de jogo', 'Finais'];
+export const GRUPOS = ['Aberturas de brancas', 'Defesas de pretas', 'Meio de jogo', 'Finais'];
 
 export const LINHAS = [
-  { id: 'italiana', grupo: 'Aberturas', nome: 'Italiana', lado: 'w', fen: INICIAL,
+  { id: 'italiana', grupo: 'Aberturas de brancas', nome: 'Italiana', lado: 'w', fen: INICIAL,
     lances: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6', 'd2d3'],
     san: ['1.e4', 'e5', '2.Cf3', 'Cc6', '3.Bc4', 'Bc5', '4.c3', 'Cf6', '5.d3'],
     ideia: 'Bispo mirando o f7, roque rápido e depois preparar d4 com o peão de c3.',
     extra: 'Se ele jogar 3...Cf6 (Dois Cavalos): faça 4.d3, roque e desenvolva. Não precisa atacar cedo.' },
-  { id: 'siciliana', grupo: 'Aberturas', nome: 'Siciliana Dragão', lado: 'b', fen: INICIAL,
+  { id: 'siciliana', grupo: 'Defesas de pretas', nome: 'Siciliana Dragão', lado: 'b', fen: INICIAL,
     lances: ['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3', 'g7g6'],
     san: ['1.e4', 'c5', '2.Cf3', 'd6', '3.d4', 'cxd4', '4.Cxd4', 'Cf6', '5.Cc3', 'g6'],
     ideia: 'Bispo em g7 na diagonal longa, roque pequeno e pressão pela coluna c.',
     extra: '2.c3 → 2...Cf6 · 2.Bc4 → 2...e6 · 2.Cc3 → 2...Cc6, depois g6 e Bg7.' },
-  { id: 'gdr', grupo: 'Aberturas', nome: 'Gambito da Dama Recusado', lado: 'b', fen: INICIAL,
+  { id: 'gdr', grupo: 'Defesas de pretas', nome: 'Gambito da Dama Recusado', lado: 'b', fen: INICIAL,
     lances: ['d2d4', 'd7d5', 'c2c4', 'e7e6', 'b1c3', 'g8f6', 'c1g5', 'f8e7', 'e2e3', 'e8g8'],
     san: ['1.d4', 'd5', '2.c4', 'e6', '3.Cc3', 'Cf6', '4.Bg5', 'Be7', '5.e3', 'O-O'],
     ideia: 'Segurar o centro com d5 e e6, desenvolver e rocar. Não pegue o peão de c4.',
     extra: 'Se ele não jogar c4 (Sistema Londres): mesmas ideias, d5, e6, Cf6, Be7 e roque.' },
+  { id: 'dois-cavalos', grupo: 'Aberturas de brancas', nome: 'Italiana contra os Dois Cavalos', lado: 'w', fen: INICIAL,
+    lances: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'd2d3', 'f8e7', 'e1g1', 'e8g8'],
+    san: ['1.e4', 'e5', '2.Cf3', 'Cc6', '3.Bc4', 'Cf6', '4.d3', 'Be7', '5.O-O', 'O-O'],
+    ideia: 'Quando as pretas jogam 3...Cf6, segure o peão de e4 com d3 e faça o roque. Sem pressa de atacar.',
+    extra: 'Evite 4.Cg5 por enquanto: abre o jogo cedo demais e exige muita teoria.' },
+  { id: 'alapin', grupo: 'Aberturas de brancas', nome: 'Alapin contra a Siciliana', lado: 'w', fen: INICIAL,
+    lances: ['e2e4', 'c7c5', 'c2c3', 'g8f6', 'e4e5', 'f6d5', 'd2d4', 'c5d4', 'g1f3'],
+    san: ['1.e4', 'c5', '2.c3', 'Cf6', '3.e5', 'Cd5', '4.d4', 'cxd4', '5.Cf3'],
+    ideia: 'Com 2.c3 você prepara d4 e monta um centro forte, fugindo da teoria pesada da Siciliana.',
+    extra: 'Se ele jogar 2...d5: troque em d5 e responda com d4. O plano é sempre o mesmo: centro e desenvolvimento.' },
+  { id: 'contra-londres', grupo: 'Defesas de pretas', nome: 'Contra o Sistema Londres', lado: 'b', fen: INICIAL,
+    lances: ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'e2e3', 'e7e6', 'g1f3', 'c7c5', 'c2c3', 'b8c6'],
+    san: ['1.d4', 'd5', '2.Bf4', 'Cf6', '3.e3', 'e6', '4.Cf3', 'c5', '5.c3', 'Cc6'],
+    ideia: 'Contra o bispo em f4, segure o centro com d5 e e6 e ataque com ...c5. Depois desenvolva e faça o roque.',
+    extra: 'Muito comum na sua faixa de rating. Se ele colocar Cb5, cuidado com o peão de c7.' },
   { id: 'garfo', grupo: 'Meio de jogo', nome: 'Garfo de cavalo', lado: 'w', fen: 'r3k3/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1',
     lances: ['d5c7', 'e8d7', 'c7a8'], san: ['1.Cc7+', 'Rd7', '2.Cxa8'],
     ideia: 'O cavalo dá xeque e ataca a torre ao mesmo tempo. O rei tem que sair, e a torre cai.',

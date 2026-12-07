@@ -22,13 +22,32 @@ function erroMaisComum() {
 const proxima = () => SESSOES.findIndex((_, i) => !dados().temasFeitos.includes(i));
 
 // ---------- Início ----------
+let capaJogo = new Chess();
+let introRodando = false, introTimer = null;
+const INTRO = ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#']; // mate do pastor: o "vídeo" da capa
+function pararIntro() { introRodando = false; clearTimeout(introTimer); }
+function posicaoMenu() { capaJogo = new Chess(); if (tbCapa) { tbCapa.posicionar(capaJogo.fen()); tbCapa.destacar([], 'ultimo'); } }
+function introducao() {
+  posicaoMenu();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  introRodando = true; let i = 0;
+  const passo = () => {
+    if (!introRodando) return;
+    if (i < INTRO.length) {
+      const m = capaJogo.move(INTRO[i++]); tbCapa.mover(m); tbCapa.destacar([m.from, m.to], 'ultimo');
+      if (capaJogo.isCheckmate()) $('capa-dica').textContent = 'Xeque-mate em 4 lances. Agora é sua vez: toque numa peça.';
+      introTimer = setTimeout(passo, i < INTRO.length ? 900 : 2600);
+    } else { introRodando = false; posicaoMenu(); $('capa-dica').textContent = 'Toque numa peça: ela joga e leva você para a seção.'; }
+  };
+  introTimer = setTimeout(passo, 900);
+}
 let tbCapa = null;
 // Tabuleiro como menu: cada peça leva a uma parte do app.
 const MENU = {
   p: ['♟', 'Peão', 'Plano das 20 sessões', () => { location.hash = '#plano'; }],
   n: ['♞', 'Cavalo', 'Táticas', () => { location.hash = '#taticas'; }],
   b: ['♝', 'Bispo', 'Aberturas de brancas', () => abrirTreino('italiana', 'treinar')],
-  q: ['♛', 'Dama', 'Aberturas de pretas', () => abrirTreino('siciliana', 'treinar')],
+  q: ['♛', 'Dama', 'Defesas de pretas', () => abrirTreino('siciliana', 'treinar')],
   r: ['♜', 'Torre', 'Finais e xeque-mate', () => abrirTreino('mate-torre', 'treinar')],
   k: ['♚', 'Rei', 'Jogar uma partida', () => abrirTreino(null, 'jogar')],
 };
@@ -46,7 +65,7 @@ export function inicio() {
     el.innerHTML = `
     <section class="capa">
       <div class="capa-menu">
-        <div class="capa-fig" id="fig-capa"><span class="dica-girar">Toque numa peça para entrar</span></div>
+        <div class="capa-fig" id="fig-capa"><span class="dica-girar" id="capa-dica">Assista à abertura ou toque numa peça para entrar</span></div>
         <div class="legenda">${Object.entries(MENU).map(([k, m]) => `<button class="chip" data-menu="${k}"><span class="ic">${m[0]}</span>${m[2]}</button>`).join('')}</div>
       </div>
       <div class="capa-texto">
@@ -61,16 +80,23 @@ export function inicio() {
     <div class="painel" id="painel"></div>`;
     tbCapa = criar($('fig-capa'), { girar: true });
     if (tbCapa) {
-      const g = new Chess(); ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd3'].forEach((m) => g.move(m));
-      tbCapa.posicionar(g.fen());
+      introducao();
       tbCapa.aoClicar((sq) => {
+        if (introRodando) pararIntro();
         const pc = tbCapa.peca(sq); if (!pc || !MENU[pc.tipo]) return;
-        tbCapa.destacar([sq], 'sel'); tbCapa.girarSozinho(false);
-        setTimeout(() => { tbCapa.destacar([], 'sel'); MENU[pc.tipo][3](); }, 450);
+        tbCapa.girarSozinho(false);
+        // a peça "joga": faz um lance de verdade e depois leva para a seção
+        const fen = capaJogo.fen().split(' '); fen[1] = pc.cor; fen[3] = '-';
+        let lance = null;
+        try { const g = new Chess(fen.join(' ')); const ls = g.moves({ square: sq, verbose: true }); lance = ls[Math.floor(Math.random() * ls.length)]; } catch { lance = null; }
+        if (lance) { tbCapa.mover(lance); tbCapa.destacar([lance.from, lance.to], 'sel'); } else tbCapa.destacar([sq], 'sel');
+        $('capa-dica').textContent = `${MENU[pc.tipo][1]} → ${MENU[pc.tipo][2]}`;
+        setTimeout(() => { tbCapa.destacar([], 'sel'); MENU[pc.tipo][3](); }, 650);
       });
     }
     el.addEventListener('click', (e) => { const mn = e.target.closest('[data-menu]'); if (mn) { MENU[mn.dataset.menu][3](); return; } const t = e.target.closest('[data-treino]'); if (t) { e.preventDefault(); abrirTreino(t.dataset.treino, 'treinar'); } });
   }
+  if (el.dataset.montado && tbCapa && !introRodando) posicaoMenu();
   $('painel').innerHTML = `
     <a class="card" ${sx && sx[2] ? `data-treino="${sx[2]}" href="#treinar"` : 'href="#plano"'}>
       <span class="card-rot">Próxima sessão</span>
