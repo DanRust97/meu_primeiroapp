@@ -2,40 +2,46 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Xadrez em 20 horas</title>
-  <meta name="claude:search" content="Treinador de xadrez em português para o método das 20 horas. Tem um contador de sessões de 1 hora com cronômetro por bloco e um treino de táticas no estilo Woodpecker com 100 posições fixas num tabuleiro interativo. Registra acerto e tempo de cada ciclo.">
+  <meta name="claude:search" content="Treinador de xadrez em português pelo método das 20 horas: tabuleiro 3D para assistir e treinar aberturas, meio de jogo e finais, partida contra o computador, táticas Woodpecker, contador de sessões, plano de 20 sessões, evolução, diário de erros e backup.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/clube.css">
 </head>
 <body>
   <header class="topo">
-    <div class="marca">♞ Xadrez em 20 horas</div>
+    <a class="marca" href="#inicio">♞ Xadrez em 20 horas</a>
     <nav>
-      <a href="#contador" data-rota="contador">Contador</a>
+      <a href="#inicio" data-rota="inicio">Início</a>
+      <a href="#treinar" data-rota="treinar">Treinar</a>
+      <a href="#plano" data-rota="plano">Plano</a>
       <a href="#taticas" data-rota="taticas">Táticas</a>
-      <a href="#temas" data-rota="temas" class="embreve">Temas</a>
-      <a href="#diario" data-rota="diario" class="embreve">Diário</a>
-      <a href="#evolucao" data-rota="evolucao" class="embreve">Evolução</a>
-      <a href="plano.html">Plano 3D</a>
+      <a href="#contador" data-rota="contador">Contador</a>
+      <a href="#evolucao" data-rota="evolucao">Evolução</a>
+      <a href="#diario" data-rota="diario">Diário</a>
+      <a href="#backup" data-rota="backup">Backup</a>
     </nav>
     <div id="mini-timer" class="mini-timer" hidden></div>
   </header>
 
   <main>
+    <section id="tela-inicio" class="tela"></section>
+    <section id="tela-treinar" class="tela"></section>
+    <section id="tela-plano" class="tela"></section>
     <section id="tela-contador" class="tela"></section>
     <section id="tela-taticas" class="tela"></section>
-    <section id="tela-embreve" class="tela">
-      <div class="cartao">
-        <h2 id="embreve-titulo">Em breve</h2>
-        <p>Esta parte vem na próxima etapa. Por enquanto, use o <a href="#contador">Contador</a> e o
-          <a href="#taticas">Treino de táticas</a>.</p>
-      </div>
-    </section>
+    <section id="tela-evolucao" class="tela"></section>
+    <section id="tela-diario" class="tela"></section>
+    <section id="tela-backup" class="tela"></section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
